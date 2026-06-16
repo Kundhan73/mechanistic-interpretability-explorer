@@ -19,3 +19,7 @@ env/
 
 # OS
 .DS_Store
+
+# Personal study material (keep local, never publish)
+build_study_guide.py
+*.pdf
