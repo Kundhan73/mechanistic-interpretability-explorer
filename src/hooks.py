@@ -35,17 +35,22 @@ def get_activations(model, tokenizer, text: str) -> dict:
     def make_hook(layer_idx):
         # We define a closure so each hook knows which layer it belongs to
         def hook_fn(module, input, output):
-            # output shape: [batch=1, seq_len, hidden_size]
+            # output shape: [batch=1, seq_len, 3072]
             # We detach from the computation graph and move to CPU numpy
             activations[layer_idx] = output.detach().squeeze(0).cpu().numpy()
         return hook_fn
 
-    # Register a hook on the MLP sub-module of each transformer block.
+    # Register a hook on the MLP *activation function* of each transformer block.
     # GPT2Model exposes the blocks directly at model.h, while GPT2LMHeadModel
     # wraps them under model.transformer.h — handle both cases.
+    #
+    # IMPORTANT: we hook block.mlp.act (the GELU), NOT block.mlp. The GELU output
+    # is the 3072-dimensional intermediate layer — these are the "MLP neurons" we
+    # want to study. Hooking block.mlp directly would instead capture the MLP's
+    # final 768-dimensional output (after it projects the 3072 neurons back down).
     blocks = model.transformer.h if hasattr(model, "transformer") else model.h
     for i, block in enumerate(blocks):
-        handle = block.mlp.register_forward_hook(make_hook(i))
+        handle = block.mlp.act.register_forward_hook(make_hook(i))
         handles.append(handle)
 
     # Tokenize and run the forward pass
