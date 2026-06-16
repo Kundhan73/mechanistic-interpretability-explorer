@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.ipynb_checkpoints/
+
+# Jupyter
+.jupyter/
+
+# HuggingFace / model caches (never commit large model weights)
+.cache/
+*.bin
+*.safetensors
+
+# Virtual environments
+venv/
+env/
+.venv/
+
+# OS
+.DS_Store
