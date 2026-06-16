@@ -40,9 +40,11 @@ def get_activations(model, tokenizer, text: str) -> dict:
             activations[layer_idx] = output.detach().squeeze(0).cpu().numpy()
         return hook_fn
 
-    # Register a hook on the MLP sub-module of each transformer block
-    # GPT-2 small has 12 layers: model.h[0] ... model.h[11]
-    for i, block in enumerate(model.transformer.h):
+    # Register a hook on the MLP sub-module of each transformer block.
+    # GPT2Model exposes the blocks directly at model.h, while GPT2LMHeadModel
+    # wraps them under model.transformer.h — handle both cases.
+    blocks = model.transformer.h if hasattr(model, "transformer") else model.h
+    for i, block in enumerate(blocks):
         handle = block.mlp.register_forward_hook(make_hook(i))
         handles.append(handle)
 
